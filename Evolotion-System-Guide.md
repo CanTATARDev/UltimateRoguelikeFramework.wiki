@@ -560,6 +560,11 @@ URFWeaponComponent: Weapon evolved! Magic Wand -> Holy Wand (Slot 0)
 
 ---
 
+### Community
+- Discord: https://discord.gg/QJxvpuyUv8
+- GitHub: https://github.com/CanTATARDev/UltimateRoguelikeFramework
+
+
 **Document Version:** 1.0.0  
 **Last Updated:** 2026-02-07  
 **Status:** ✅ Production Ready
