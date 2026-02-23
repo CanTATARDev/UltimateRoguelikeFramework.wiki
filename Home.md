@@ -3,6 +3,8 @@
 
 A comprehensive Unreal Engine C++ plugin for creating Vampire Survivors-style roguelike games with Blueprint-First, Actor-Agnostic, Plug & Play architecture.
 
+[![](https://markdown-videos-api.jorgenkh.no/youtube/7RQJir5-M_U?width=520&height=300&duration=500)](https://youtu.be/7RQJir5-M_U)
+
 ## 🎮 Overview
 
 Ultimate Roguelike Framework provides a complete, production-ready system for building top-down roguelike games inspired by Vampire Survivors. The framework is built in C++ for performance but fully exposed to Blueprints for ease of use.
