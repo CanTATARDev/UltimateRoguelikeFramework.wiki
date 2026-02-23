@@ -124,20 +124,3 @@ Content Browser → Create → Data Asset → URFExamplePassiveDataAsset
 2. ActorClass = BP_MyAreaActor  
 3. Test → Creates 2 areas every 3 seconds
 ```
-
-## 🔧 Advantages
-
-✅ **Quick Testing:** Just set ActorClass, test immediately
-✅ **Correct Configuration:** Optimized settings for each type
-✅ **No Errors:** WeaponType automatically set correctly
-✅ **Learning:** Learn by seeing good configurations
-✅ **Marketplace Ready:** Professional user experience
-
-## 📝 Notes
-
-- **ActorClass can be left empty** - system uses base classes
-- **All values are customizable** - just a starting point
-- **Level bonuses optimized** - appropriate for each type
-- **Validation system active** - catches incorrect configurations
-
-With this system, users can test all weapon types within minutes!
