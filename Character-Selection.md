@@ -598,4 +598,9 @@ If you encounter issues:
 2. Check that Character Data variable is set in widget
 3. Check Output Log (warning messages)
 
+### Community
+- Discord: https://discord.gg/QJxvpuyUv8
+- GitHub: https://github.com/CanTATARDev/UltimateRoguelikeFramework
+
+
 **Note**: This system is optimized for Vampire Survivors-style roguelike games. Customization may be needed for different game types.
