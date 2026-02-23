@@ -590,12 +590,6 @@ Function: Recommend Character
 
 ---
 
-## Additional Resources
-
-- **PLAYER_STATS_DATAASSET_GUIDE.md**: Detailed Player Stats Data Asset explanation
-- **POWERUP_SHOP_QUICKSTART.md**: PowerUp system (works with characters)
-
----
 
 ## Support
 
