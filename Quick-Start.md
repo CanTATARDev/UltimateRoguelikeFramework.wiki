@@ -517,3 +517,8 @@ Content/
 For detailed information on any system, refer to the **Complete Blueprint Reference Guide**.
 
 Happy game making! 🚀
+
+### Community
+- Discord: https://discord.gg/QJxvpuyUv8
+- GitHub: https://github.com/CanTATARDev/UltimateRoguelikeFramework
+
