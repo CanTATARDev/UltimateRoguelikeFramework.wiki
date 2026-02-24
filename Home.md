@@ -3,7 +3,7 @@
 
 A comprehensive Unreal Engine C++ plugin for creating Vampire Survivors-style roguelike games with Blueprint-First, Actor-Agnostic, Plug & Play architecture.
 
-[![](https://markdown-videos-api.jorgenkh.no/youtube/7RQJir5-M_U?width=520&height=300&duration=500)](https://youtu.be/7RQJir5-M_U)
+[![](https://markdown-videos-api.jorgenkh.no/youtube/GMplkLrD2qI?width=520&height=300&duration=500)](https://youtu.be/GMplkLrD2qI)
 
 ## 🎮 Overview
 
