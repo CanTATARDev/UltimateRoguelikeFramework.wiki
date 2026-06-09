@@ -15,6 +15,16 @@
 
 The Character Selection System allows players to choose between different character classes. Each character has different stats (Health, Speed, Damage, etc.).
 
+This system is not tied to `AURFTestPlayer`. For production projects, each selectable character can use your own `ACharacter` or `APawn` class, as long as that class includes the required URF player components.
+
+Recommended production player components:
+- `URFHealthComponent`
+- `URFExperienceComponent`
+- `URFWeaponComponent`
+- `URFPlayerStatsComponent`
+- `URFLevelUpSystem`
+- `URFVacuumComponent` optional
+
 ### Features
 - ✅ Easy UI-like simple functions
 - ✅ Character identity (name, description, icon)
@@ -27,7 +37,7 @@ The Character Selection System allows players to choose between different charac
 - **URFPlayerStatsDataAsset**: Character definitions (stats, identity)
 - **URFCharacterSelectionLibrary**: Easy UI functions (static)
 - **URFPlayerStatsComponent**: Stats management on player
-
+- Selected Pawn Class: The actual player Blueprint class to spawn. This can be your own `ACharacter` or `APawn`.
 ---
 
 ## Quick Start
@@ -511,6 +521,13 @@ Function: Is Character Unlocked
 ### Player Not Spawning
 
 **Problem**: Character selected but player doesn't spawn.
+
+If using a custom production player, make sure the selected pawn class:
+- Inherits from `ACharacter` or `APawn`
+- Has `URFPlayerStatsComponent`
+- Has the required URF components for your game
+- Is assigned in the character selection flow
+- Is possessed by the player controller after spawn
 
 **Solutions**:
 1. **Is Selected Character null?**
