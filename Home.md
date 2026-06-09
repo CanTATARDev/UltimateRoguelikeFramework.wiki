@@ -1,7 +1,7 @@
 
 # Ultimate Roguelike Framework
 
-A comprehensive Unreal Engine C++ plugin for creating Vampire Survivors-style roguelike games with Blueprint-First, Actor-Agnostic, Plug & Play architecture.
+A comprehensive Unreal Engine C++ plugin for creating Vampire Survivors-style roguelike games with Blueprint-First, Component-Based, Actor-Agnostic, Plug & Play architecture.
 
 [![](https://markdown-videos-api.jorgenkh.no/youtube/GMplkLrD2qI?width=520&height=300&duration=500)](https://youtu.be/GMplkLrD2qI)
 
@@ -27,11 +27,14 @@ Ultimate Roguelike Framework provides a complete, production-ready system for bu
 - **Character Selection** - Multiple character support with unique stats
 
 ### Combat Systems
-- **Auto-Fire** - Automatic weapon firing with individual cooldowns
-- **Targeting System** - Flexible enemy targeting with class/tag filtering
-- **Object Pooling** - Optimized projectile and pickup pooling
-- **Vacuum System** - Automatic pickup collection
-- **Separation Component** - Prevent enemy stacking
+
+* Auto-Fire - Automatic weapon firing with individual cooldowns
+* Per-Weapon Targeting - Configure target filters per weapon, such as boss-only or door-only weapons
+* Targeting System - Flexible enemy targeting with class/tag filtering
+* Enemy Logic Component - Reusable enemy behavior for custom Character/Pawn enemies
+* Object Pooling - Optimized projectile and pickup pooling
+* Vacuum System - Automatic pickup collection
+* Separation Component - Prevent enemy stacking
 
 ### Game Director
 - **Wave System** - Wave-based enemy spawning with difficulty scaling
@@ -56,11 +59,12 @@ Ultimate Roguelike Framework provides a complete, production-ready system for bu
 - Windows (Win64)
 
 ### Architecture
-- **C++ Core** - High-performance C++ implementation
-- **Blueprint-First** - Designed for Blueprint users
-- **Actor-Agnostic** - Works with any actor type
-- **Component-Based** - Modular component architecture
-- **Data-Driven** - Configuration through Data Assets
+* C++ Core - High-performance C++ implementation
+* Blueprint-First - Designed for Blueprint users
+* Component-Based - Build production players and enemies from reusable URF components
+* Actor-Agnostic - Use your own ACharacter, APawn, or custom actor classes
+* Data-Driven - Configuration through Data Assets
+* Demo-Friendly - Included test classes remain available for quick prototyping
 
 ## 📦 Installation
 
@@ -82,13 +86,19 @@ Ultimate Roguelike Framework provides a complete, production-ready system for bu
 
 1. **Add Components to Player**
 ```
-Player Blueprint:
-├── URFHealthComponent (Health system)
-├── URFExperienceComponent (Leveling system)
-├── URFWeaponComponent (Weapon management)
-├── URFPlayerStatsComponent (Stat system)
-├── URFLevelUpSystem (Card selection)
-└── URFVacuumComponent (Pickup collection)
+1. Add Components to Player
+
+    Create your own ACharacter or APawn Blueprint and add:
+
+    Player Blueprint:
+    ├── URFHealthComponent (Health system)
+    ├── URFExperienceComponent (Leveling system)
+    ├── URFWeaponComponent (Weapon management)
+    ├── URFPlayerStatsComponent (Stat system)
+    ├── URFLevelUpSystem (Card selection)
+    └── URFVacuumComponent (Pickup collection)
+
+    You can use your own Capsule, SkeletalMesh, SpringArm, Camera, input, and movement setup.
 ```
 
 2. **Create Weapon Data Asset**
@@ -109,10 +119,19 @@ Player Blueprint
 
 4. **Add Enemies**
 ```
-Enemy Blueprint:
-└── URFHealthComponent (Health system)
+4. Add Enemies
 
-Configure enemy spawning in Game Director
+    For production enemies, create your own ACharacter or APawn Blueprint and add:
+
+    Enemy Blueprint:
+    ├── URFHealthComponent (Health and death events)
+    └── URFEnemyLogicComponent (targeting, contact damage, rewards, loot, director registration)
+
+    You can use your own Capsule, SkeletalMesh, AIController, Behavior Tree, or movement system.
+
+    AURFTestEnemy is still included for quick prototyping, but production projects should use the component-based setup above.
+
+    Configure enemy spawning in Game Director
 ```
 
 5. **Test**
@@ -203,6 +222,20 @@ Manages level-up card selection
 - Weapon acquisition and upgrades
 - Fallback cards support
 - Easy UI integration
+
+### URFEnemyLogicComponent
+
+Reusable enemy behavior component for production Character/Pawn enemies.
+
+* Auto enemy tag setup
+* Player target acquisition
+* Optional simple follow movement
+* Contact damage through a selected collision component
+* GameDirector registration and unregistration
+* XP reward handling
+* XP pickup spawning
+* Random loot drops
+* BlueprintAssignable events for targeting, contact damage, and rewards
 
 ### URFGameDirector
 Controls wave-based enemy spawning
