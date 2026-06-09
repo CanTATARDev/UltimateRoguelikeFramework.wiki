@@ -1,455 +1,873 @@
 # Ultimate Roguelike Framework - Quick Start Guide
 
 **Version:** 1.5.0  
-**Last Updated:** 2026-02-18  
+**Last Updated:** 2026-06-10  
 **Estimated Time:** 5-15 minutes
 
 ---
 
-## 🚀 5-MINUTE SETUP (Basic Playable Game)
+## 5-Minute Setup: Basic Playable Game
 
-Get a basic Vampire Survivors-style game running in just 5 minutes!
+Get a basic Vampire Survivors-style game running quickly.
 
-### Step 1: Create Game Instance (1 minute)
-
-1. Right-click in Content Browser → **Blueprint Class** → Search "URFGameInstance"
-2. Name it: `BP_URFGameInstance`
-3. Open Blueprint → Add PowerUp Data Assets to **Available PowerUps** array:
-   - `DA_Might` (damage boost)
-   - `DA_MaxHealth` (health boost)
-   - `DA_MoveSpeed` (speed boost)
-4. **Project Settings** → Maps & Modes → **Game Instance Class** → Select `BP_URFGameInstance`
-
-### Step 2: Setup Player Character (2 minutes)
-
-1. Open your player Blueprint (or create one from Character class)
-2. Add these components:
-   - **URFHealthComponent** (health management)
-   - **URFExperienceComponent** (leveling system)
-   - **URFWeaponComponent** (weapon management)
-   - **URFCurrencyComponent** (gold collection)
-   - **URFPlayerStatsComponent** (stat bonuses)
-   - **URFLevelUpSystem** (card selection)
-   - **URFTargetingComponent** (weapon targeting)
-
-3. In **URFPlayerStatsComponent**:
-   - Set **Stats Data Asset** → `DA_DefaultPlayerStats`
-
-4. In **URFWeaponComponent**:
-   - Add starting weapon to **Starting Weapons** array → `DA_MagicWand`
-
-5. In **URFLevelUpSystem**:
-   - Add weapons to **Available Weapons Pool** array:
-     - `DA_MagicWand`
-     - `DA_Knife`
-     - `DA_Garlic`
-
-### Step 3: Setup Game Director (1 minute)
-
-1. In your level, add actor: **URFGameDirector**
-2. Configure:
-   - **Wave Data Asset** → `DA_DefaultWaves`
-   - **Endless Mode** → `true` (or set Time Limit to 1800 for 30 min)
-   - **Auto Find And Follow Player** → `true`
-
-### Step 4: Create Simple UI (1 minute)
-
-1. Create Widget Blueprint: `WBP_PlayerHUD`
-2. Add these elements:
-   - **Progress Bar** for Health
-   - **Progress Bar** for XP
-   - **Text Block** for Level
-
-3. In Event Graph:
-```
-Event Tick
-  ↓
-Get Player Health Percentage (Easy UI) → Set Health Bar Percent
-  ↓
-Get Player XP Percentage (Easy UI) → Set XP Bar Percent
-  ↓
-Get Player Level (Easy UI) → Format Text ("Level {0}") → Set Level Text
-```
-
-4. Add to viewport in Player Blueprint **Event Begin Play**
-
-### Step 5: Test! (30 seconds)
-
-Press **Play**! You now have:
-- ✅ Player with health and XP
-- ✅ Magic Wand weapon auto-firing
-- ✅ Enemies spawning in waves
-- ✅ Level up system with card selection
-- ✅ Basic UI showing stats
+This guide uses the production-friendly, component-based setup. The included `AURFTestPlayer` and `AURFTestEnemy` classes still work for prototyping, but production projects should use their own `ACharacter` or `APawn` Blueprints with URF components.
 
 ---
 
-## ⚡ 10-MINUTE ADVANCED SETUP
+## Step 1: Create Game Instance
 
-Build a complete roguelike with all features in 10 minutes!
+1. Right-click in Content Browser -> **Blueprint Class**
+2. Search for `URFGameInstance`
+3. Name it `BP_URFGameInstance`
+4. Open the Blueprint and add PowerUp Data Assets to the **Available PowerUps** array:
+   - `DA_Might`
+   - `DA_MaxHealth`
+   - `DA_MoveSpeed`
+5. Go to **Project Settings -> Maps & Modes**
+6. Set **Game Instance Class** to `BP_URFGameInstance`
 
-### Step 1: Enhanced Player Setup (2 minutes)
+---
 
-**Add More Components:**
-1. **URFVacuumComponent** (pickup collection)
-2. **URFSeparationComponent** (smooth movement)
+## Step 2: Setup Player Character
 
-**Configure Weapon Component:**
-1. Add more starting weapons:
-   - `DA_MagicWand`
-   - `DA_Garlic`
-2. Set **Max Weapon Slots** → `6`
-3. Enable **Auto Fire** → `true`
+You do not need to inherit from `AURFTestPlayer`.
 
-**Configure Level Up System:**
-1. Add all weapons to **Available Weapons Pool**:
-   - `DA_MagicWand`, `DA_Knife`, `DA_Garlic`, `DA_HolyWand`, `DA_KingBible`, `DA_SantaWater`
-2. Add fallback cards to **Fallback Cards Pool**:
-   - `DA_FallbackHealthRestore`
-   - `DA_FallbackCurrencyBonus`
-   - `DA_FallbackXPBonus`
-3. Enable **Use Fallback Cards** → `true`
+Create your own player from `ACharacter` or `APawn`, then add the URF components you need.
 
-### Step 2: Create Level Up UI (3 minutes)
+### Recommended Player Components
+
+```text
+BP_PlayerCharacter
++-- CapsuleComponent or custom collision
++-- SkeletalMesh or StaticMesh
++-- SpringArmComponent
++-- CameraComponent
++-- URFHealthComponent
++-- URFExperienceComponent
++-- URFWeaponComponent
++-- URFCurrencyComponent
++-- URFPlayerStatsComponent
++-- URFLevelUpSystem
++-- URFVacuumComponent
+```
+
+`URFTargetingComponent` may also be added if your project uses it directly, but most weapon targeting is handled through `URFWeaponComponent`.
+
+### Configure Player Stats
+
+In `URFPlayerStatsComponent`:
+
+```text
+Stats Data Asset -> DA_DefaultPlayerStats
+```
+
+### Configure Starting Weapon
+
+In `URFWeaponComponent`:
+
+```text
+Starting Weapons
++-- DA_MagicWand
+```
+
+Make sure auto-fire is enabled if you want Vampire Survivors-style automatic attacks.
+
+### Configure Level Up System
+
+In `URFLevelUpSystem`, add weapons to the **Available Weapons Pool**:
+
+```text
+Available Weapons Pool
++-- DA_MagicWand
++-- DA_Knife
++-- DA_Garlic
+```
+
+### Damage Routing
+
+If you use your own player Blueprint, route Unreal damage into the URF health component.
+
+In the player Event Graph:
+
+```text
+Event AnyDamage
+-> URFHealthComponent
+-> TakeSimpleDamage(Damage, DamageCauser)
+```
+
+If you use C++, override `TakeDamage` and call `URFHealthComponent::TakeSimpleDamage`.
+
+---
+
+## Step 3: Setup Production Enemy
+
+You do not need to inherit from `AURFTestEnemy`.
+
+Create your own enemy from `ACharacter` or `APawn`, then add:
+
+```text
+BP_EnemyCharacter
++-- CapsuleComponent or custom collision
++-- SkeletalMesh or StaticMesh
++-- URFHealthComponent
++-- URFEnemyLogicComponent
+```
+
+Optional components:
+
+```text
++-- URFSeparationComponent
+```
+
+`URFEnemyLogicComponent` contains the reusable enemy-side framework logic:
+
+- Enemy tag setup
+- Player target acquisition
+- Optional simple follow movement
+- Contact damage
+- GameDirector registration and unregistration
+- XP reward handling
+- XP pickup spawning
+- Random loot drops
+- BlueprintAssignable events
+
+### Basic Enemy Health Setup
+
+In `URFHealthComponent`:
+
+```text
+Max Health -> 50
+Destroy On Death -> true
+Destroy Delay -> 0.1
+```
+
+`URFEnemyLogicComponent` handles rewards and director unregistration. `URFHealthComponent` can handle actor destruction.
+
+### Basic Enemy Logic Setup
+
+In `URFEnemyLogicComponent`:
+
+```text
+Auto Add Enemy Tag -> true
+Auto Enemy Tag -> Enemy
+Auto Find Player -> true
+Auto Register With Director -> true
+XP Reward -> 10
+Reward Method -> Direct On Kill
+```
+
+For XP pickup drops instead of direct XP:
+
+```text
+Reward Method -> Pickup Only
+Guaranteed Pickup Class -> BP_XPPickup
+```
+
+For random loot:
+
+```text
+Enable Random Loot -> true
+Random Loot Tables -> Add your loot table data asset
+```
+
+### Contact Damage Setup
+
+Contact damage is disabled by default. Enable it only for enemies that should damage the player by touching them.
+
+For an `ACharacter` enemy:
+
+```text
+Enable Contact Damage -> true
+Contact Damage Component Name -> CapsuleComponent
+Contact Damage -> 10
+Damage Interval -> 1.0
+```
+
+You can also set the contact damage component manually in Blueprint:
+
+```text
+BeginPlay
+-> URFEnemyLogicComponent
+-> SetContactDamageComponent(CapsuleComponent)
+```
+
+### Simple Follow Movement
+
+If you use your own AIController, Behavior Tree, or custom movement, leave simple follow movement disabled.
+
+```text
+Enable Simple Follow Movement -> false
+```
+
+For quick prototypes, enable simple follow movement.
+
+There are two movement modes:
+
+```text
+MovementInput
+```
+
+Uses Unreal's `AddMovementInput`. Speed is controlled by the owner's movement component, such as `CharacterMovement.MaxWalkSpeed`.
+
+```text
+DirectActorMovement
+```
+
+Moves the actor directly. `FollowSpeed` controls units per second. This is closer to the old `AURFTestEnemy` prototype movement.
+
+Recommended quick prototype setup:
+
+```text
+Enable Simple Follow Movement -> true
+Follow Movement Mode -> DirectActorMovement
+Follow Speed -> 100
+```
+
+Recommended production setup:
+
+```text
+Enable Simple Follow Movement -> false
+Use AIController, Behavior Tree, or your own movement code
+```
+
+---
+
+## Step 4: Setup Game Director
+
+1. In your level, add actor: `URFGameDirector`
+2. Configure:
+
+```text
+Wave Data Asset -> DA_DefaultWaves
+Endless Mode -> true
+Auto Find And Follow Player -> true
+```
+
+3. Make sure your wave data uses enemy classes that contain:
+   - `URFHealthComponent`
+   - `URFEnemyLogicComponent`
+
+---
+
+## Step 5: Create Simple UI
+
+1. Create Widget Blueprint: `WBP_PlayerHUD`
+2. Add:
+   - Progress Bar for Health
+   - Progress Bar for XP
+   - Text Block for Level
+
+In Event Graph:
+
+```text
+Event Tick
+-> Get Player Health Percentage (Easy UI)
+-> Set Health Bar Percent
+
+Event Tick
+-> Get Player XP Percentage (Easy UI)
+-> Set XP Bar Percent
+
+Event Tick
+-> Get Player Level (Easy UI)
+-> Format Text ("Level {0}")
+-> Set Level Text
+```
+
+Add the widget to the viewport in your player Blueprint:
+
+```text
+Event BeginPlay
+-> Create Widget (WBP_PlayerHUD)
+-> Add to Viewport
+```
+
+---
+
+## Step 6: Test
+
+Press Play.
+
+You should now have:
+
+- Player with health and XP
+- Automatic weapon firing
+- Enemies spawning in waves
+- Enemies using `URFEnemyLogicComponent`
+- XP rewards or XP pickup drops
+- Level-up card selection
+- Basic UI showing player stats
+
+---
+
+## 10-Minute Advanced Setup
+
+After the basic setup works, add the extra systems below.
+
+---
+
+## Enhanced Player Setup
+
+### Add Pickup Collection
+
+Add:
+
+```text
+URFVacuumComponent
+```
+
+This lets the player collect nearby pickups automatically.
+
+### Configure More Starting Weapons
+
+In `URFWeaponComponent`:
+
+```text
+Starting Weapons
++-- DA_MagicWand
++-- DA_Garlic
+
+Max Weapon Slots -> 6
+Auto Fire Enabled -> true
+```
+
+### Configure More Level Up Options
+
+In `URFLevelUpSystem`:
+
+```text
+Available Weapons Pool
++-- DA_MagicWand
++-- DA_Knife
++-- DA_Garlic
++-- DA_HolyWand
++-- DA_KingBible
++-- DA_SantaWater
+```
+
+Fallback cards:
+
+```text
+Fallback Cards Pool
++-- DA_FallbackHealthRestore
++-- DA_FallbackCurrencyBonus
++-- DA_FallbackXPBonus
+
+Use Fallback Cards -> true
+```
+
+---
+
+## Level Up UI
 
 1. Create Widget: `WBP_LevelUpMenu`
 2. Add 3 buttons for card selection
-3. In Event Graph:
+3. Bind to the level-up card selection event.
 
-```
-Event On Level Up Card Selection (Card Options)
-  ↓
-Pause Game
-  ↓
-For Each (Card Options) with Index
-    ↓
-    Get Card Name (Easy UI) → Set Button Text
-    Get Card Description (Easy UI) → Set Button Tooltip
-    Get Card Icon (Easy UI) → Set Button Icon
+Basic flow:
 
-Event On Button Clicked (Button Index)
-  ↓
-Select Card (Easy UI) with Button Index
-  ↓
-Resume Game
-  ↓
-Remove from Parent
+```text
+On Level Up Card Selection
+-> Pause Game
+-> Create Widget (WBP_LevelUpMenu)
+-> Add to Viewport
+-> Display Card Options
 ```
 
-4. Bind to Level Up System in Player Blueprint:
+Button click flow:
+
+```text
+On Card Button Clicked
+-> Select Card (Easy UI)
+-> Resume Game
+-> Remove from Parent
 ```
-Event Begin Play
-  ↓
-Get Component (URFLevelUpSystem)
-  ↓
-Bind Event to On Level Up Card Selection
-    ↓
-    Create Widget (WBP_LevelUpMenu)
-    Add to Viewport
-```
-
-### Step 3: Setup PowerUp Shop (2 minutes)
-
-1. Create Widget: `WBP_PowerUpShop`
-2. Add scroll box with buttons for PowerUps
-3. In Event Graph:
-
-```
-Event Construct
-  ↓
-Get Shop Items (Easy UI) → Shop Items
-  ↓
-For Each (Shop Items)
-    ↓
-    Create Button Widget
-    Set Text (Display Name)
-    Set Cost Text (Current Cost)
-    Set Enabled (Can Afford AND NOT Is Max Level)
-
-Event On Buy Button Clicked (PowerUp ID)
-  ↓
-Purchase PowerUp (Easy UI) with PowerUp ID
-  ↓
-Refresh Shop (Easy UI)
-```
-
-4. Open shop with a key press in Player Blueprint:
-```
-Event Input Action (Shop Key)
-  ↓
-Open Shop (Easy UI)
-```
-
-### Step 4: Enhanced Enemy Setup (1 minute)
-
-1. Open your enemy Blueprint
-2. Add components:
-   - **URFHealthComponent**
-   - **URFSeparationComponent** (prevents overlapping)
-
-3. Configure Health Component:
-   - **Max Health** → `50`
-   - **Destroy On Death** → `true`
-
-4. In Event Graph:
-```
-Event On Death (Killer)
-  ↓
-Get Subsystem (URFPickupPoolSubsystem)
-  ↓
-Acquire Pickup (BP_XPPickup, Self Location, Random Int 5-15)
-```
-
-### Step 5: Create Complete HUD (2 minutes)
-
-1. Enhance `WBP_PlayerHUD` with:
-   - **Timer Display** (current time / time limit)
-   - **Wave Number**
-   - **Enemy Count**
-   - **Currency Display**
-   - **Weapon Slots Display**
-
-2. Update Event Tick:
-```
-Event Tick
-  ↓
-// Health & XP (from 5-min setup)
-Get Player Health Percentage (Easy UI) → Set Health Bar
-Get Player XP Percentage (Easy UI) → Set XP Bar
-Get Player Level (Easy UI) → Set Level Text
-  ↓
-// Timer
-Get Timer Display String (Easy UI) → Set Timer Text
-  ↓
-// Wave Info
-Get Current Wave Number (Easy UI) → Format Text ("Wave {0}") → Set Wave Text
-Get Alive Enemy Count (Easy UI) → Format Text ("Enemies: {0}") → Set Enemy Text
-  ↓
-// Currency
-Get Player Run Currency (Easy UI, "Gold") → Format Text ("Gold: {0}") → Set Gold Text
-  ↓
-// Weapon Slots
-Get Formatted Weapon Slots Display (Easy UI) → Set Weapon Slots Text
-```
-
-### Step 6: Test Advanced Features!
-
-Press **Play**! You now have:
-- ✅ Complete level up system with fallback cards
-- ✅ PowerUp shop for meta progression
-- ✅ Enhanced UI with all stats
-- ✅ Enemy drops and XP collection
-- ✅ Timer and wave system
-- ✅ Smooth enemy separation
 
 ---
 
-## 🎯 NEXT STEPS
+## PowerUp Shop
+
+1. Create Widget: `WBP_PowerUpShop`
+2. Add a scroll box with buttons for PowerUps
+
+Basic flow:
+
+```text
+Event Construct
+-> Get Shop Items (Easy UI)
+-> For Each Shop Item
+-> Create Button
+-> Set Display Name
+-> Set Cost Text
+-> Set Enabled (Can Afford AND NOT Is Max Level)
+```
+
+Buy flow:
+
+```text
+On Buy Button Clicked
+-> Purchase PowerUp (Easy UI)
+-> Refresh Shop (Easy UI)
+```
+
+---
+
+## Enhanced Enemy Setup
+
+For a production enemy, use:
+
+```text
+BP_EnemyCharacter
++-- URFHealthComponent
++-- URFEnemyLogicComponent
++-- URFSeparationComponent (optional)
+```
+
+Recommended health:
+
+```text
+Max Health -> 50
+Destroy On Death -> true
+Destroy Delay -> 0.1
+```
+
+Recommended rewards:
+
+```text
+XP Reward -> 10
+Reward Method -> Pickup Only
+Guaranteed Pickup Class -> BP_XPPickup
+```
+
+Recommended contact damage:
+
+```text
+Enable Contact Damage -> true
+Contact Damage Component Name -> CapsuleComponent
+Contact Damage -> 10
+Damage Interval -> 1.0
+```
+
+Recommended movement for prototype:
+
+```text
+Enable Simple Follow Movement -> true
+Follow Movement Mode -> DirectActorMovement
+Follow Speed -> 100
+```
+
+Recommended movement for production:
+
+```text
+Enable Simple Follow Movement -> false
+Use AIController or Behavior Tree
+```
+
+---
+
+## Complete HUD
+
+Enhance `WBP_PlayerHUD` with:
+
+- Timer Display
+- Wave Number
+- Enemy Count
+- Currency Display
+- Weapon Slots Display
+
+Example UI update flow:
+
+```text
+Event Tick
+-> Get Player Health Percentage (Easy UI)
+-> Set Health Bar
+
+Event Tick
+-> Get Player XP Percentage (Easy UI)
+-> Set XP Bar
+
+Event Tick
+-> Get Player Level (Easy UI)
+-> Set Level Text
+
+Event Tick
+-> Get Timer Display String (Easy UI)
+-> Set Timer Text
+
+Event Tick
+-> Get Current Wave Number (Easy UI)
+-> Set Wave Text
+
+Event Tick
+-> Get Alive Enemy Count (Easy UI)
+-> Set Enemy Text
+
+Event Tick
+-> Get Player Run Currency (Easy UI, "Gold")
+-> Set Gold Text
+
+Event Tick
+-> Get Formatted Weapon Slots Display (Easy UI)
+-> Set Weapon Slots Text
+```
+
+---
+
+## Next Steps
 
 ### Add More Weapons
 
-1. Create weapon data assets:
-```
-Right-click → Data Asset → URFExampleProjectileDataAsset
-  ↓
-Configure: Name, Damage, Cooldown, Projectile Speed
-  ↓
-Add to Player's Available Weapons Pool
+Create weapon data assets:
+
+```text
+Right-click
+-> Data Asset
+-> URFWeaponDataAsset
+-> Configure weapon name, damage, cooldown, projectile speed, and actor class
 ```
 
-### Add Weapon Evolution
+Add the new weapon to:
 
-1. In weapon data asset:
-```
-Evolution Config:
-  - Required Level: 8
-  - Required Passive: BP_EmptyTome
-  - Evolved Weapon: DA_HolyWand
+```text
+URFWeaponComponent -> Starting Weapons
 ```
 
-### Add Character Selection
+or:
 
-1. Create character stats data assets:
-```
-Right-click → Data Asset → URFPlayerStatsDataAsset
-  ↓
-Configure: Max Health, Move Speed, Might, etc.
-```
-
-2. Create character selection UI:
-```
-For Each (Character Data Assets)
-  ↓
-  Get Character Name → Set Button Text
-  Get Character Icon → Set Button Icon
-  Get Character Combat Stats → Set Stats Text
-  ↓
-On Button Click:
-  Get Subsystem (URFCharacterSelectionSubsystem)
-  Set Selected Pawn Class
-```
-
-### Add Boss Spawns
-
-1. In Game Director Blueprint:
-```
-Event On Time Limit Reached (Total Game Time)
-  ↓
-Spawn Actor (BP_BossEnemy) at Player Location
-  ↓
-Play Sound (Boss Music)
-
-// OR spawn at specific time:
-Event On Game Time Updated (Current Time, Time Remaining)
-  ↓
-Branch (Current Time >= 600.0) // 10 minutes
-  ↓ True
-  Spawn Actor (BP_MiniBoss)
-```
-
-### Optimize Performance
-
-1. Enable pooling for projectiles:
-```
-Get Subsystem (URFProjectilePoolSubsystem)
-  ↓
-Pre Warm Pool (BP_MagicWandProjectile, 50)
-```
-
-2. Enable pooling for pickups:
-```
-Get Subsystem (URFPickupPoolSubsystem)
-  ↓
-Pre Warm Pool (BP_XPPickup, 100)
-```
-
-3. Configure Game Director layers:
-```
-Spawn Settings Override:
-  - Layer 1 Radius: 800 (full active)
-  - Layer 2 Radius: 2000 (partial active)
-  - Layer 3 Radius: 3500 (dormant)
-  - Layer 4 Radius: 4500 (recycling)
+```text
+URFLevelUpSystem -> Available Weapons Pool
 ```
 
 ---
 
-## 📚 COMMON PATTERNS
+## Per-Weapon Targeting Example
 
-### Pattern 1: Custom Pickup Type
+Weapons can override targeting settings individually.
 
-```
-Create BP_CustomPickup (based on URFPickupActor)
-  ↓
-Set Pickup Type: Custom
-Set Custom Data Tag: "PowerUp"
-Set Custom Int Value: 1
-  ↓
-Event On Custom Collected (Collector, Tag, Int, Float)
-  ↓
-Branch (Tag == "PowerUp")
-  ↓ True
-  Apply PowerUp Effect
+Example: Boss-only weapon.
+
+In the weapon data asset:
+
+```text
+Override Targeting Settings -> true
+Targetable Tags -> Boss
+Target Unspecified Actors -> false
+Only Fire When Target Available -> true
 ```
 
-### Pattern 2: Custom Weapon Behavior
+Result:
 
-```
-Create BP_CustomWeapon (based on URFProjectileActor)
-  ↓
-Event On Projectile Hit (Hit Result)
-  ↓
-Apply Custom Effect (Slow, Burn, Freeze, etc.)
-  ↓
-Spawn VFX at Hit Location
-```
+- The weapon only targets actors with the `Boss` tag.
+- It does not fire when no boss exists.
+- It ignores regular enemies.
 
-### Pattern 3: Dynamic Difficulty
+Example: Door-only weapon.
 
-```
-Event On Wave Started (Wave Number, Wave Template)
-  ↓
-Calculate Difficulty (Wave Number * 0.1)
-  ↓
-For Each (Enemy in Wave)
-  ↓
-  Multiply Enemy Health by Difficulty
-  Multiply Enemy Damage by Difficulty
-```
-
-### Pattern 4: Save/Load System
-
-```
-// Save on run end
-Event On Run End
-  ↓
-Get Subsystem (URFCurrencySubsystem)
-  ↓
-Save Currency
-  ↓
-Get Subsystem (URFPowerUpSubsystem)
-  ↓
-Save PowerUps
-
-// Load on game start
-Event Begin Play
-  ↓
-Get Subsystem (URFCurrencySubsystem)
-  ↓
-Load Currency
-  ↓
-Get Subsystem (URFPowerUpSubsystem)
-  ↓
-Load PowerUps
+```text
+Override Targeting Settings -> true
+Targetable Tags -> Door
+Target Unspecified Actors -> false
+Only Fire When Target Available -> true
 ```
 
 ---
 
-## 🔧 TROUBLESHOOTING
+## Add Weapon Evolution
 
-### Issue: Weapons Not Firing
+In a weapon data asset:
 
-**Solution:**
-1. Check **URFWeaponComponent** → **Auto Fire Enabled** is `true`
-2. Check weapon has valid **Targeting Component**
-3. Check weapon **Cooldown** is not too high
-4. Check **Available Weapons Pool** is not empty
-
-### Issue: Level Up Cards Not Showing
-
-**Solution:**
-1. Check **URFLevelUpSystem** → **Available Weapons Pool** has weapons
-2. Check **URFExperienceComponent** is triggering level up
-3. Check UI widget is bound to **On Level Up Card Selection** event
-4. Enable **Use Fallback Cards** if weapon pool is empty
-
-### Issue: Enemies Not Spawning
-
-**Solution:**
-1. Check **URFGameDirector** → **Wave Data Asset** is set
-2. Check **Is Active** is `true`
-3. Check **Spawn Target** is valid (or enable **Auto Find And Follow Player**)
-4. Check wave data has valid enemy classes
-
-### Issue: Pickups Not Collecting
-
-**Solution:**
-1. Check player has **URFHealthComponent** (for health pickups)
-2. Check player has **URFExperienceComponent** (for XP pickups)
-3. Check player has **URFCurrencyComponent** (for currency pickups)
-4. Check pickup collision is enabled
-
-### Issue: PowerUp Shop Not Working
-
-**Solution:**
-1. Check **URFGameInstance** → **Available PowerUps** array has PowerUp data assets
-2. Check **URFPowerUpSubsystem** is initialized
-3. Check **URFCurrencySubsystem** has currency
-4. Check PowerUp is not at max level
+```text
+Evolution Config
+Required Level -> 8
+Required Passive -> BP_EmptyTome
+Evolved Weapon -> DA_HolyWand
+```
 
 ---
 
-## 📖 ADDITIONAL RESOURCES
+## Add Character Selection
+
+Create character stats data assets:
+
+```text
+Right-click
+-> Data Asset
+-> URFPlayerStatsDataAsset
+-> Configure Max Health, Move Speed, Might, Area, Cooldown, etc.
+```
+
+In character selection UI:
+
+```text
+For Each Character Data Asset
+-> Get Character Name
+-> Set Button Text
+-> Get Character Icon
+-> Set Button Icon
+-> Get Character Combat Stats
+-> Set Stats Text
+
+On Button Click
+-> Get URFCharacterSelectionSubsystem
+-> Set Selected Pawn Class
+```
+
+---
+
+## Add Boss Spawns
+
+Option 1: Spawn boss when time limit is reached.
+
+```text
+On Time Limit Reached
+-> Spawn Actor (BP_BossEnemy)
+-> Play Boss Music
+```
+
+Option 2: Spawn boss at a specific time.
+
+```text
+On Game Time Updated
+-> Branch (Current Time >= 600.0)
+-> Spawn Actor (BP_MiniBoss)
+```
+
+For boss-only weapons, make sure your boss actor has the `Boss` tag and configure the weapon with `Targetable Tags -> Boss`.
+
+---
+
+## Optimize Performance
+
+### Projectile Pooling
+
+```text
+Get URFProjectilePoolSubsystem
+-> Pre Warm Pool (BP_MagicWandProjectile, 50)
+```
+
+### Pickup Pooling
+
+```text
+Get URFPickupPoolSubsystem
+-> Pre Warm Pool (BP_XPPickup, 100)
+```
+
+### Game Director Spawn Layers
+
+```text
+Spawn Settings Override
+Layer 1 Radius -> 800
+Layer 2 Radius -> 2000
+Layer 3 Radius -> 3500
+Layer 4 Radius -> 4500
+```
+
+---
+
+## Common Patterns
+
+### Custom Pickup Type
+
+```text
+Create BP_CustomPickup based on URFPickupActor
+-> Set Pickup Type: Custom
+-> Set Custom Data Tag: PowerUp
+-> Set Custom Int Value: 1
+
+On Custom Collected
+-> Branch (Tag == PowerUp)
+-> Apply PowerUp Effect
+```
+
+### Custom Weapon Behavior
+
+```text
+Create BP_CustomWeapon based on URFProjectileActor
+-> On Projectile Hit
+-> Apply Custom Effect
+-> Spawn VFX at Hit Location
+```
+
+### Dynamic Difficulty
+
+```text
+On Wave Started
+-> Calculate Difficulty
+-> For Each Enemy in Wave
+-> Multiply Enemy Health
+-> Multiply Enemy Damage
+```
+
+---
+
+## Troubleshooting
+
+### Weapons Not Firing
+
+Check:
+
+1. `URFWeaponComponent -> Auto Fire Enabled` is true
+2. The weapon data asset is valid
+3. The weapon has a valid actor class if required
+4. The weapon cooldown is not too high
+5. There are valid targets in range
+6. If using per-weapon targeting, the target actor has the required class or tag
+7. If `Only Fire When Target Available` is enabled, at least one valid target exists
+
+### Enemies Not Taking Damage
+
+Check:
+
+1. Enemy has `URFHealthComponent`
+2. Enemy has the correct target tag, usually `Enemy`
+3. Weapon targeting filters allow this enemy
+4. Enemy collision is enabled
+5. The weapon actor applies damage through URF health or Unreal damage routing
+
+### Enemy Does Not Disappear On Death
+
+For production enemies, either:
+
+```text
+URFHealthComponent -> Destroy On Death -> true
+```
+
+or:
+
+```text
+URFEnemyLogicComponent -> Handle Actor Destruction -> true
+```
+
+Recommended setup:
+
+```text
+URFHealthComponent -> Destroy On Death -> true
+URFEnemyLogicComponent -> Handle Actor Destruction -> false
+```
+
+### Enemy Does Not Move
+
+If using simple follow movement:
+
+1. Check `Auto Find Player` is true
+2. Check `Target Search Radius` is large enough
+3. Check `Enable Simple Follow Movement` is true
+4. For quick prototypes, use:
+
+```text
+Follow Movement Mode -> DirectActorMovement
+Follow Speed -> 100
+```
+
+If using `MovementInput` mode:
+
+1. Make sure the owner is a Pawn or Character
+2. Make sure movement is configured
+3. For Character, check `CharacterMovement -> Max Walk Speed`
+4. If needed, set `Auto Possess AI -> Placed in World or Spawned`
+
+### Enemy Contact Damage Not Working
+
+Check:
+
+1. `Enable Contact Damage` is true
+2. `Contact Damage Component Name` matches the collision component name
+3. For Character enemies, use:
+
+```text
+Contact Damage Component Name -> CapsuleComponent
+```
+
+4. Collision generates overlap events
+5. Player has `URFHealthComponent` or supports Unreal damage
+
+### Pickups Not Collecting
+
+Check:
+
+1. Player has `URFExperienceComponent` for XP pickups
+2. Player has `URFCurrencyComponent` for currency pickups
+3. Player has `URFHealthComponent` for health pickups
+4. Pickup collision is enabled
+5. `URFVacuumComponent` is configured if using automatic pickup collection
+
+### Level Up Cards Not Showing
+
+Check:
+
+1. `URFLevelUpSystem -> Available Weapons Pool` has weapons
+2. `URFExperienceComponent` is gaining XP
+3. UI widget is bound to the level-up selection event
+4. Enable `Use Fallback Cards` if the weapon pool is empty
+
+### Enemies Not Spawning
+
+Check:
+
+1. `URFGameDirector -> Wave Data Asset` is set
+2. `Is Active` is true
+3. Spawn target is valid, or `Auto Find And Follow Player` is enabled
+4. Wave data has valid enemy classes
+5. Enemy classes include required components
+
+### PowerUp Shop Not Working
+
+Check:
+
+1. `URFGameInstance -> Available PowerUps` has PowerUp data assets
+2. `URFPowerUpSubsystem` is initialized
+3. `URFCurrencySubsystem` has currency
+4. PowerUp is not already at max level
+
+---
+
+## Example Game Structure
+
+```text
+Content/
++-- Blueprints/
+|   +-- BP_URFGameInstance
+|   +-- BP_Player
+|   +-- BP_Enemy
+|   +-- BP_GameDirector
++-- UI/
+|   +-- WBP_PlayerHUD
+|   +-- WBP_LevelUpMenu
+|   +-- WBP_PowerUpShop
++-- DataAssets/
+|   +-- Weapons/
+|   |   +-- DA_MagicWand
+|   |   +-- DA_Knife
+|   |   +-- DA_Garlic
+|   +-- PowerUps/
+|   |   +-- DA_Might
+|   |   +-- DA_MaxHealth
+|   +-- Characters/
+|   |   +-- DA_DefaultPlayerStats
+|   +-- Waves/
+|       +-- DA_DefaultWaves
++-- Pickups/
+    +-- BP_XPPickup
+    +-- BP_GoldPickup
+    +-- BP_HealthPickup
+```
+
+---
+
+## Tips
+
+1. Use Easy UI functions. They automatically find player/director references.
+2. Start with the 5-minute setup, then add advanced features.
+3. Test after each step.
+4. Use pooling for projectiles and pickups.
+5. Use Data Assets to create weapon and character variants.
+6. Enable debug logging in components when troubleshooting.
+7. Use `AURFTestPlayer` and `AURFTestEnemy` for quick prototypes only.
+8. Use your own `ACharacter` or `APawn` plus URF components for production.
+
+---
+
+## Additional Resources
 
 - **Complete Blueprint Reference:** `FRAMEWORK_BLUEPRINT_REFERENCE.md`
 - **Example Weapons Guide:** `EXAMPLE_WEAPONS_GUIDE.md`
@@ -459,66 +877,13 @@ Load PowerUps
 
 ---
 
-## 🎮 EXAMPLE GAME STRUCTURE
+**Congratulations!** You now have a functional Vampire Survivors-style roguelike game.
 
-```
-Content/
-├── Blueprints/
-│   ├── BP_URFGameInstance (Game Instance)
-│   ├── BP_Player (Player Character)
-│   ├── BP_Enemy (Enemy Character)
-│   └── BP_GameDirector (Wave Manager)
-├── UI/
-│   ├── WBP_PlayerHUD (Main HUD)
-│   ├── WBP_LevelUpMenu (Card Selection)
-│   └── WBP_PowerUpShop (Meta Progression)
-├── DataAssets/
-│   ├── Weapons/
-│   │   ├── DA_MagicWand
-│   │   ├── DA_Knife
-│   │   └── DA_Garlic
-│   ├── PowerUps/
-│   │   ├── DA_Might
-│   │   └── DA_MaxHealth
-│   ├── Characters/
-│   │   └── DA_DefaultPlayerStats
-│   └── Waves/
-│       └── DA_DefaultWaves
-└── Pickups/
-    ├── BP_XPPickup
-    ├── BP_GoldPickup
-    └── BP_HealthPickup
-```
+For detailed information on any system, refer to the Complete Blueprint Reference Guide.
 
----
-
-## ✨ TIPS & TRICKS
-
-1. **Use Easy UI Functions:** All `(Easy UI)` functions automatically find player/director - no need to cache references!
-
-2. **Start Simple:** Begin with 5-minute setup, then gradually add features.
-
-3. **Test Frequently:** Test after each step to catch issues early.
-
-4. **Use Pooling:** Enable projectile and pickup pooling for 60%+ performance boost.
-
-5. **Leverage Data Assets:** Create multiple weapon/character variants by duplicating data assets.
-
-6. **Debug Mode:** Enable debug logging in components to see what's happening.
-
-7. **Follow Examples:** Check example data assets (`DA_Example*`) for reference configurations.
-
-8. **Read Events:** Use Blueprint events (On Damage Taken, On Level Up, etc.) for custom behavior.
-
----
-
-**Congratulations!** 🎉 You now have a fully functional Vampire Survivors-style roguelike game!
-
-For detailed information on any system, refer to the **Complete Blueprint Reference Guide**.
-
-Happy game making! 🚀
+Happy game making!
 
 ### Community
+
 - Discord: https://discord.gg/QJxvpuyUv8
 - GitHub: https://github.com/CanTATARDev/UltimateRoguelikeFramework
-
