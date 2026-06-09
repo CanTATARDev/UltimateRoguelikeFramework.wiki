@@ -1,47 +1,32 @@
-# Blueprint Nodes Reference - Update Blocks
+# Blueprint Nodes Reference - New Sections
 
-Use these blocks to update the existing **Blueprint Nodes Reference** wiki page.
-
----
-
-## 1. Add To Table Of Contents
-
-Add this line after:
-
-```md
-- [Game Director](#game-director)
-```
-
-```md
-- [Enemy Logic Component](#enemy-logic-component)
-```
+This page documents the new Blueprint-accessible nodes and events added for per-weapon targeting and production enemy logic.
 
 ---
 
-## 2. Add To Weapon System
-
-Add this section under `## Weapon System`, after the `### Firing System` list.
-
-```md
-### Per-Weapon Targeting
+## Weapon System - Per-Weapon Targeting
 
 Per-weapon targeting allows each weapon Data Asset to define its own targeting filters.
 
 Common use cases:
+
 - Boss-only weapons
 - Door-only weapons
 - Weapons that ignore normal enemies
 - Weapons that only fire when a valid target exists
 
 Important Data Asset settings:
+
 - `Override Targeting Settings` - Use this weapon's own targeting rules
 - `Targetable Classes` - Only target specific actor classes
 - `Targetable Tags` - Only target actors with specific tags
 - `Target Unspecified Actors` - If false, unmatched actors are ignored
-- `Only Fire When Target Available` - If true, weapon does not fire without a valid target
+- `Only Fire When Target Available` - If true, the weapon does not fire without a valid target
 - `Targeting Range Override` - Optional custom range for this weapon
 
-Example: Boss-only weapon
+### Boss-Only Weapon Example
+
+Use these settings in the weapon Data Asset:
 
 ```text
 Override Targeting Settings -> true
@@ -50,7 +35,11 @@ Target Unspecified Actors -> false
 Only Fire When Target Available -> true
 ```
 
-Example: Door-only weapon
+The weapon will only target actors with the `Boss` tag.
+
+### Door-Only Weapon Example
+
+Use these settings in the weapon Data Asset:
 
 ```text
 Override Targeting Settings -> true
@@ -58,104 +47,20 @@ Targetable Tags -> Door
 Target Unspecified Actors -> false
 Only Fire When Target Available -> true
 ```
-```
 
----
+The weapon will only target actors with the `Door` tag.
 
-## 3. Add New Enemy Logic Component Section
-
-Add this section after `## Game Director` and before `## Player Library (Easy UI)`.
-
-````md
 ---
 
 ## Enemy Logic Component
-**Component:** URFEnemyLogicComponent
 
-Reusable enemy behavior component for production `ACharacter` or `APawn` enemies.
+**Component:** `URFEnemyLogicComponent`
 
-Use this when you do not want to inherit from `AURFTestEnemy`.
+`URFEnemyLogicComponent` is a reusable enemy behavior component for production `ACharacter` or `APawn` enemies.
 
-### BlueprintCallable Functions
+Use this component when you do not want to inherit from `AURFTestEnemy`.
 
-- `SetContactDamageComponent(UPrimitiveComponent* NewComponent)` - Set which collision component applies contact damage
-- `SetTarget(AActor* NewTarget)` - Manually set the current target
-- `GetTarget()` - Get the current target
-- `GetDistanceToTarget()` - Get distance to the current target
-- `HandleXPReward(AActor* Killer)` - Process XP/loot rewards without death/destruction side effects
-- `AwardXPToPlayer(AActor* Player)` - Award this enemy's XP reward directly to a player actor
-- `SpawnGuaranteedPickup()` - Spawn configured guaranteed pickup
-- `SpawnXPPickup(int32 InXPAmount)` - Spawn XP pickup with a specific amount
-- `SpawnRandomLoot()` - Roll and spawn random loot from configured loot tables
-- `RegisterWithDirector()` - Register owner with `URFGameDirector`
-- `UnregisterFromDirector()` - Unregister owner from `URFGameDirector`
-- `GetHealthComponent()` - Get cached `URFHealthComponent`
-- `IsAlive()` - Check whether the enemy is alive
-
-### BlueprintAssignable Events
-
-- `OnTargetAcquired(AActor* Target)` - Called when a target is acquired
-- `OnTargetLost(AActor* Target)` - Called when the current target is lost
-- `OnTargetChanged(AActor* OldTarget, AActor* NewTarget)` - Called when target changes
-- `OnContactDamageDealt(AActor* Target, float DamageDealt)` - Called when contact damage is dealt
-- `OnRewardsProcessed(AActor* Killer, int32 XPAwarded, bool bPickupSpawned)` - Called when XP/loot rewards are processed
-
-### Important Properties
-
-#### Targeting
-
-- `Auto Find Player` - Automatically find player pawn as target
-- `Target Search Radius` - Maximum search distance
-- `Target Update Interval` - How often target search updates
-- `Continuous Player Search` - Keep searching after BeginPlay
-
-#### Contact Damage
-
-- `Enable Contact Damage` - Enables touch damage
-- `Contact Damage Component Name` - Collision component name to bind, such as `CapsuleComponent`
-- `Contact Damage` - Damage amount
-- `Damage Interval` - Delay between repeated contact damage
-
-#### Movement
-
-- `Enable Simple Follow Movement` - Enables built-in simple follow movement
-- `Follow Movement Mode` - Movement mode used by simple follow
-- `Follow Speed` - Speed used by `DirectActorMovement`
-
-Movement modes:
-- `MovementInput` - Uses Unreal `AddMovementInput`; speed is controlled by the owner's MovementComponent
-- `DirectActorMovement` - Moves actor directly; `FollowSpeed` controls units per second
-
-#### Rewards
-
-- `XP Reward` - XP amount
-- `Reward Method` - DirectOnKill, PickupOnly, or Hybrid
-- `Guaranteed Pickup Class` - Pickup class for XP pickup reward
-- `Enable Random Loot` - Enables loot table rolls
-- `Random Loot Tables` - Loot data assets to roll from
-
-#### Director
-
-- `Auto Register With Director` - Automatically register enemy with `URFGameDirector`
-
-#### Tag
-
-- `Auto Add Enemy Tag` - Automatically add a tag on BeginPlay
-- `Auto Enemy Tag` - Tag to add, usually `Enemy`
-
-#### Death
-
-- `Handle Actor Destruction` - If true, EnemyLogicComponent destroys the actor after death
-- `Destruction Delay` - Delay before destruction
-
-Recommended production setup:
-
-```text
-URFHealthComponent -> Destroy On Death -> true
-URFEnemyLogicComponent -> Handle Actor Destruction -> false
-```
-
-### Example: Production Enemy Blueprint
+Recommended production enemy setup:
 
 ```text
 BP_ProductionEnemy
@@ -165,24 +70,203 @@ BP_ProductionEnemy
 +-- URFEnemyLogicComponent
 ```
 
-Basic settings:
+---
+
+## Enemy Logic Component - BlueprintCallable Functions
+
+### SetContactDamageComponent
+
+Sets which collision component applies contact damage.
 
 ```text
-URFHealthComponent:
-Max Health -> 50
-Destroy On Death -> true
-Destroy Delay -> 0.1
-
-URFEnemyLogicComponent:
-Auto Add Enemy Tag -> true
-Auto Enemy Tag -> Enemy
-Auto Find Player -> true
-Auto Register With Director -> true
-XP Reward -> 10
-Reward Method -> Direct On Kill
+SetContactDamageComponent(UPrimitiveComponent* NewComponent)
 ```
 
-Contact damage example:
+Use this if you want to explicitly choose a collision component instead of relying on `Contact Damage Component Name`.
+
+Example:
+
+```text
+BeginPlay
+-> URFEnemyLogicComponent
+-> SetContactDamageComponent(CapsuleComponent)
+```
+
+### SetTarget
+
+Manually sets the current target.
+
+```text
+SetTarget(AActor* NewTarget)
+```
+
+### GetTarget
+
+Returns the current target.
+
+```text
+GetTarget() -> AActor*
+```
+
+### GetDistanceToTarget
+
+Returns the distance between the owner and the current target.
+
+```text
+GetDistanceToTarget() -> float
+```
+
+Returns `-1` if there is no valid target.
+
+### HandleXPReward
+
+Processes XP and loot rewards without triggering death or destruction side effects.
+
+```text
+HandleXPReward(AActor* Killer)
+```
+
+This function is safe to call manually if you only want to process rewards.
+
+It does not:
+
+- Mark the enemy as dying
+- Unregister from Game Director
+- Destroy the actor
+
+### AwardXPToPlayer
+
+Awards this enemy's XP reward directly to a player actor.
+
+```text
+AwardXPToPlayer(AActor* Player)
+```
+
+The target actor must have `URFExperienceComponent`.
+
+### SpawnGuaranteedPickup
+
+Spawns the configured guaranteed pickup.
+
+```text
+SpawnGuaranteedPickup()
+```
+
+### SpawnXPPickup
+
+Spawns an XP pickup with a specific XP amount.
+
+```text
+SpawnXPPickup(int32 InXPAmount)
+```
+
+### SpawnRandomLoot
+
+Rolls and spawns random loot from the configured loot tables.
+
+```text
+SpawnRandomLoot()
+```
+
+### RegisterWithDirector
+
+Registers the owner with `URFGameDirector`.
+
+```text
+RegisterWithDirector()
+```
+
+Usually this is handled automatically when `Auto Register With Director` is enabled.
+
+### UnregisterFromDirector
+
+Unregisters the owner from `URFGameDirector`.
+
+```text
+UnregisterFromDirector()
+```
+
+Usually this is handled automatically when the enemy dies or is removed.
+
+### GetHealthComponent
+
+Returns the cached `URFHealthComponent`.
+
+```text
+GetHealthComponent() -> URFHealthComponent
+```
+
+### IsAlive
+
+Returns whether the enemy is alive.
+
+```text
+IsAlive() -> bool
+```
+
+---
+
+## Enemy Logic Component - BlueprintAssignable Events
+
+### OnTargetAcquired
+
+Called when a target is acquired.
+
+```text
+OnTargetAcquired(AActor* Target)
+```
+
+### OnTargetLost
+
+Called when the current target is lost.
+
+```text
+OnTargetLost(AActor* Target)
+```
+
+### OnTargetChanged
+
+Called when the target changes.
+
+```text
+OnTargetChanged(AActor* OldTarget, AActor* NewTarget)
+```
+
+### OnContactDamageDealt
+
+Called when contact damage is dealt.
+
+```text
+OnContactDamageDealt(AActor* Target, float DamageDealt)
+```
+
+### OnRewardsProcessed
+
+Called when XP or loot rewards are processed.
+
+```text
+OnRewardsProcessed(AActor* Killer, int32 XPAwarded, bool bPickupSpawned)
+```
+
+---
+
+## Enemy Logic Component - Important Properties
+
+### Targeting
+
+- `Auto Find Player` - Automatically finds the player pawn as target
+- `Target Search Radius` - Maximum search distance
+- `Target Update Interval` - How often target search updates
+- `Continuous Player Search` - Keeps searching after BeginPlay
+
+### Contact Damage
+
+- `Enable Contact Damage` - Enables touch damage
+- `Contact Damage Component Name` - Collision component name to bind, such as `CapsuleComponent`
+- `Contact Damage` - Damage amount
+- `Damage Interval` - Delay between repeated contact damage
+
+Example for `ACharacter` enemies:
 
 ```text
 Enable Contact Damage -> true
@@ -190,43 +274,117 @@ Contact Damage Component Name -> CapsuleComponent
 Contact Damage -> 10
 Damage Interval -> 1.0
 ```
-````
+
+### Movement
+
+- `Enable Simple Follow Movement` - Enables built-in simple follow movement
+- `Follow Movement Mode` - Movement mode used by simple follow
+- `Follow Speed` - Speed used by `DirectActorMovement`
+
+Movement modes:
+
+- `MovementInput` - Uses Unreal `AddMovementInput`; speed is controlled by the owner's MovementComponent
+- `DirectActorMovement` - Moves actor directly; `FollowSpeed` controls units per second
+
+Prototype movement example:
+
+```text
+Enable Simple Follow Movement -> true
+Follow Movement Mode -> DirectActorMovement
+Follow Speed -> 100
+```
+
+Production movement recommendation:
+
+```text
+Enable Simple Follow Movement -> false
+Use AIController, Behavior Tree, or your own movement logic
+```
+
+### Rewards
+
+- `XP Reward` - XP amount
+- `Reward Method` - DirectOnKill, PickupOnly, or Hybrid
+- `Guaranteed Pickup Class` - Pickup class for XP pickup reward
+- `Enable Random Loot` - Enables loot table rolls
+- `Random Loot Tables` - Loot data assets to roll from
+
+Direct XP example:
+
+```text
+XP Reward -> 10
+Reward Method -> Direct On Kill
+```
+
+XP pickup example:
+
+```text
+XP Reward -> 10
+Reward Method -> Pickup Only
+Guaranteed Pickup Class -> BP_XPPickup
+```
+
+### Director
+
+- `Auto Register With Director` - Automatically registers the enemy with `URFGameDirector`
+
+### Tag
+
+- `Auto Add Enemy Tag` - Automatically adds a tag on BeginPlay
+- `Auto Enemy Tag` - Tag to add, usually `Enemy`
+
+Default enemy setup:
+
+```text
+Auto Add Enemy Tag -> true
+Auto Enemy Tag -> Enemy
+```
+
+Boss setup example:
+
+```text
+Auto Add Enemy Tag -> false
+Actor Tags -> Boss
+```
+
+### Death
+
+- `Handle Actor Destruction` - If true, `URFEnemyLogicComponent` destroys the actor after death
+- `Destruction Delay` - Delay before destruction
+
+Recommended production setup:
+
+```text
+URFHealthComponent -> Destroy On Death -> true
+URFEnemyLogicComponent -> Handle Actor Destruction -> false
+```
+
+This keeps destruction handled by `URFHealthComponent`, while `URFEnemyLogicComponent` handles rewards and Game Director unregistering.
 
 ---
 
-## 4. Update Test Enemy Section
+## Test Enemy Note
 
-Add this note at the top of the existing `## Test Enemy` section.
-
-```md
 `AURFTestEnemy` is still supported for quick prototyping and backward compatibility.
 
 For production enemies, prefer creating your own `ACharacter` or `APawn` and adding:
+
 - `URFHealthComponent`
 - `URFEnemyLogicComponent`
-```
-
-Keep the existing Test Enemy functions and events after this note.
 
 ---
 
-## 5. Update Total Statistics
+## Blueprint Node Count Update
 
-Change:
+Updated total:
 
-```md
-**Total Blueprint Node Count: 250+**
+```text
+Total Blueprint Node Count: 265+
 ```
 
-to:
+Additional distribution entry:
 
-```md
-**Total Blueprint Node Count: 265+**
-```
-
-Add this line to the distribution list:
-
-```md
-- Enemy Logic Component: 13+ functions + 5 events
+```text
+Enemy Logic Component: 13+ functions + 5 events
 ```
 
