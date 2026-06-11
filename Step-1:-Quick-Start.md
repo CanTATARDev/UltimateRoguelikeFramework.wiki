@@ -34,6 +34,9 @@ You do not need to inherit from `AURFTestPlayer`.
 
 Create your own player from `ACharacter` or `APawn`, then add the URF components you need.
 The example project includes `BP_TestProductionPlayer`, a production-style `ACharacter` example that does not inherit from `AURFTestPlayer`.
+The player does not need to manually register with `URFGameDirector`. The director automatically uses the pawn possessed by the first `PlayerController` as the player target.
+
+
 ### Recommended Player Components
 
 ```text
@@ -45,13 +48,20 @@ BP_PlayerCharacter
 +-- URFHealthComponent
 +-- URFExperienceComponent
 +-- URFWeaponComponent
-+-- URFCurrencyComponent
 +-- URFPlayerStatsComponent
 +-- URFLevelUpSystem
-+-- URFVacuumComponent
 ```
 
 `URFTargetingComponent` may also be added if your project uses it directly, but most weapon targeting is handled through `URFWeaponComponent`.
+
+
+### Optional Player Components
+
+Add these only if your game uses those systems:
+
+    +-- URFCurrencyComponent
+    +-- URFVacuumComponent
+    +-- URFPowerUpShopSystem
 
 ### Configure Player Stats
 
