@@ -466,6 +466,14 @@ Contact Damage Component Name -> CapsuleComponent
 Contact Damage -> 10
 Damage Interval -> 1.0
 ```
+Contact damage requires overlap events. If the contact component blocks the player instead of overlapping, damage will not fire.
+
+Recommended collision settings:
+
+    Generate Overlap Events -> true
+    Collision Enabled -> Query Only or Query and Physics
+    Collision Preset -> Custom
+    Pawn Response -> Overlap
 
 Recommended movement for prototype:
 
