@@ -2,6 +2,7 @@
 
 A comprehensive Unreal Engine C++ plugin for creating Vampire Survivors-style roguelike games with Blueprint-First, Component-Based, Actor-Agnostic, Plug & Play architecture.
 
+
 [![](https://markdown-videos-api.jorgenkh.no/youtube/GMplkLrD2qI?width=520&height=300&duration=500)](https://youtu.be/GMplkLrD2qI)
 
 ## Overview
@@ -69,6 +70,8 @@ Ultimate Roguelike Framework provides a complete, production-ready system for bu
 - **Blueprint-First** - Designed for Blueprint users
 - **Component-Based** - Build production players and enemies from reusable URF components
 - **Actor-Agnostic** - Use your own ACharacter, APawn, or custom actor classes
+  Build production players and enemies from standard Unreal Character/Pawn classes by adding URF components.
+  AURFTestPlayer and AURFTestEnemy are demo/prototyping classes, not required production parents.
 - **Data-Driven** - Configuration through Data Assets
 - **Demo-Friendly** - Included test classes remain available for quick prototyping
 
