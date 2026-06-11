@@ -110,6 +110,7 @@ Ultimate Roguelike Framework provides a complete, production-ready system for bu
    ```
 
    You can use your own Capsule, SkeletalMesh, SpringArm, Camera, input, and movement setup.
+   The player does not need to manually register with `URFGameDirector`. The director automatically uses the pawn possessed by the first `PlayerController` as the player target.
 
 2. **Create Weapon Data Asset**
 
