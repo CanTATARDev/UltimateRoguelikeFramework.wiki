@@ -23,13 +23,13 @@ Create your own enemy Blueprint from `ACharacter` or `APawn`.
 
 Recommended setup:
 
-```text
 BP_ProductionEnemy
 +-- CapsuleComponent or custom collision
 +-- SkeletalMesh or StaticMesh
 +-- URFHealthComponent
 +-- URFEnemyLogicComponent
-```
+
+For enemies spawned outside `URFGameDirector`, enable `URFEnemyLogicComponent -> Auto Register With Director` if you want the director to track alive enemy count and unregister them on death.
 
 Optional:
 
@@ -57,6 +57,7 @@ URFEnemyLogicComponent -> Handle Actor Destruction -> false
 ```
 
 This keeps actor destruction in the health component, while `URFEnemyLogicComponent` handles XP, loot, and Game Director unregistering.
+`URFEnemyLogicComponent` listens to the owner's `URFHealthComponent` death event. When the enemy dies, it processes rewards once, unregisters from the director, and then leaves destruction to the selected destruction owner.
 
 ---
 
@@ -426,6 +427,20 @@ This makes balancing easier.
 
 ### Enemy Drops Loot But Does Not Disappear
 
+### Contact Damage Does Not Fire
+
+Contact damage uses overlap events.
+
+Check:
+
+  1. `URFEnemyLogicComponent -> Enable Contact Damage` is true
+  2. `Contact Damage Component Name` matches the exact primitive component name
+  3. The contact damage component has `Generate Overlap Events` enabled
+  4. The contact damage component uses `Pawn -> Overlap`
+  5. The player collision also allows overlap with the enemy contact component
+
+If the enemy blocks the player capsule instead of overlapping it, contact damage will not fire.
+
 Check destruction settings.
 
 Recommended:
@@ -455,7 +470,7 @@ Check:
 4. `XP Reward` is greater than 0
 5. `Reward Method` is configured correctly
 6. The enemy actually reaches zero health
-
+7. For `Direct On Kill` or `Hybrid`, the killer/player actor has `URFExperienceComponent`
 ---
 
 ### XP Pickup Does Not Spawn
@@ -522,4 +537,4 @@ Use `URFHealthComponent` for:
 - Health
 - Death detection
 - Optional actor destruction
-
+- Optional contact damage
