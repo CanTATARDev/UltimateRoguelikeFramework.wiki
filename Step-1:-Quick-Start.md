@@ -33,7 +33,7 @@ This guide uses the production-friendly, component-based setup. The included `AU
 You do not need to inherit from `AURFTestPlayer`.
 
 Create your own player from `ACharacter` or `APawn`, then add the URF components you need.
-
+The example project includes `BP_TestProductionPlayer`, a production-style `ACharacter` example that does not inherit from `AURFTestPlayer`.
 ### Recommended Player Components
 
 ```text
