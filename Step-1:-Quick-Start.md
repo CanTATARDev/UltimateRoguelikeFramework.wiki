@@ -184,6 +184,13 @@ Random Loot Tables -> Add your loot table data asset
 ### Contact Damage Setup
 
 Contact damage is disabled by default. Enable it only for enemies that should damage the player by touching them.
+Contact damage is overlap-based. If the enemy blocks the player capsule instead of overlapping it, contact damage will not fire.
+The contact damage component should use overlap settings:
+
+    Generate Overlap Events -> true
+    Collision Enabled -> Query Only or Query and Physics
+    Collision Preset -> Custom
+    Pawn Response -> Overlap
 
 For an `ACharacter` enemy:
 
