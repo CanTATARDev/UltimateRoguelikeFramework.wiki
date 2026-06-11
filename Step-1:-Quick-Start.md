@@ -259,6 +259,7 @@ Use AIController, Behavior Tree, or your own movement code
 Wave Data Asset -> DA_DefaultWaves
 Endless Mode -> true
 Auto Find And Follow Player -> true
+When enabled, `URFGameDirector` uses the pawn possessed by the first `PlayerController` as the spawn target.
 ```
 
 3. Make sure your wave data uses enemy classes that contain:
