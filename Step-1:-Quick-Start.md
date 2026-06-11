@@ -102,6 +102,8 @@ In the player Event Graph:
 Event AnyDamage
 -> URFHealthComponent
 -> TakeSimpleDamage(Damage, DamageCauser)
+Connect `Damage` to `Damage Amount`.
+Connect `Damage Causer` to `Damage Source`.
 ```
 
 If you use C++, override `TakeDamage` and call `URFHealthComponent::TakeSimpleDamage`.
