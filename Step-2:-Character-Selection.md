@@ -38,6 +38,8 @@ Recommended production player components:
 - **URFCharacterSelectionLibrary**: Easy UI functions (static)
 - **URFPlayerStatsComponent**: Stats management on player
 - Selected Pawn Class: The actual player Blueprint class to spawn. This can be your own `ACharacter` or `APawn`.
+This can be your own `ACharacter` or `APawn`. It does not need to inherit from `AURFTestPlayer`.
+If you use a custom production player, make sure it includes the required URF player components: `URFHealthComponent`, `URFExperienceComponent`, `URFWeaponComponent`, `URFPlayerStatsComponent`, and `URFLevelUpSystem`.
 ---
 
 ## Quick Start
@@ -53,6 +55,7 @@ Recommended production player components:
 2. Add character buttons
 3. Bind character information to each button
 4. Spawn character on button click
+The spawned character can be any custom `ACharacter` or `APawn`. After spawning, make sure the `PlayerController` possesses it. `URFGameDirector` will then automatically use that possessed pawn as the player target.
 
 ### Step 3: Display Character Information
 Use Character Selection Library functions in Blueprint.
@@ -548,7 +551,14 @@ Set Player Stats Data Asset (Selected Character)
   ↓
 Possess Player
 ```
+### Custom Player Not Working With URF Systems
 
+If you use your own `ACharacter` or `APawn`, make sure:
+
+- The spawned character is possessed by the `PlayerController`
+- The character has the required URF player components
+- Damage is routed with `Event AnyDamage` -> `URFHealthComponent.TakeSimpleDamage`
+- Your GameMode or spawn logic is not still using the old demo player
 ---
 
 ## Advanced Customizations
